@@ -1,8 +1,12 @@
 // Author: Fahadbin Alam (fma52), 5/13/26
 // Mod by Codex, 5/13/26
 // One World Relief offline fallback cache.
-const CACHE_NAME = "owr-offline-v59";
+const CACHE_NAME = "owr-offline-v60";
 const APP_SHELL = [
+  "/zakat-studio-simple-v1.css",
+  "/zakat-calculator-simple-v1.js",
+  "/zakat-language-v1.js",
+  "/zakat-language.js",
   "/project-motion-release-v1.css",
   "/project-motion-release-v1.js",
   "/one-world-relief-fit-v2.css",

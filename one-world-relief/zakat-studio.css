@@ -1,4 +1,4 @@
-/* One World Relief: a focused, English Zakat workspace. */
+/* One World Relief: a simple Zakat guide and calculator in five languages. */
 .zakat-studio { --zk-ink:#173d52; --zk-muted:#5c7482; --zk-teal:#167f81; --zk-line:#d8e5ea; --zk-paper:#fff; background:#f4f8fa; color:var(--zk-ink); }
 .zakat-studio::before,.zakat-studio::after { display:none; }
 .zakat-studio [hidden] { display:none !important; }
@@ -112,3 +112,52 @@
   .zakat-studio [data-step-panel='3'][hidden],.zakat-studio [data-step-panel='3'] { display:block !important; padding:0; }.zk-panel-heading h2 { font-size:22pt; }.zk-panel-heading p { font-size:9pt; }.zk-review-rows>div { font-size:9pt; padding:9px 0; }.zk-result.zakat-results { position:static; background:white; color:#182d38; padding:18px; border:1px solid #9cb1ba; border-radius:10px; box-shadow:none; break-inside:avoid; }
   .zk-result h2,.zk-result .zk-result-status,.zk-result .zk-result-amount,.zk-result .zk-breakdown dt,.zk-result .zk-breakdown dd,.zk-result .zk-threshold p,.zk-result .zk-result-top .zk-eyebrow { color:#182d38 !important; }.zk-result-amount { font-size:28pt; }.zk-breakdown>div { font-size:9pt; }.zk-result .zk-threshold { border-color:#ccc; }.zk-result .zk-net { border-color:#ccc; }.zk-result-top .zk-icon { display:none; }.zk-evidence { margin-top:25px; padding-top:20px; break-inside:avoid; }.zk-section-heading h2 { font-size:19pt; }.zk-section-heading>p { font-size:8pt; }.zk-evidence-grid { gap:12px; }.zk-evidence-card { padding:12px; border-radius:6px; }.zk-evidence-card h3 { font-size:13pt; }.zk-evidence-card p,.zk-evidence-card a { font-size:8pt; }.zk-evidence-card>.zk-icon { display:none; }.zk-evidence-card a::after { content:' (' attr(href) ')'; font-weight:400; overflow-wrap:anywhere; }.zk-source-type { font-size:7pt; margin-bottom:10px; }.zk-bottom-note { margin-top:20px; margin-bottom:0; padding:12px; background:#f5f5f5; break-inside:avoid; }.zk-bottom-note p { font-size:8pt; }.zk-formula { font-size:8pt; padding:10px; }
 }
+/* Language switch */
+.zk-lang-bar { display:flex; align-items:center; flex-wrap:wrap; gap:10px 12px; padding-top:20px; }
+.zk-lang-bar>.zk-icon { width:20px; height:20px; color:var(--zk-teal); }
+.zk-lang { display:flex; flex-wrap:wrap; gap:6px; }
+.zk-lang button { min-height:44px; min-width:44px; padding:8px 16px; border:1px solid #cbdde4; border-radius:999px; background:#fff; color:#2c5568; font:700 15px 'Manrope','Noto Sans Bengali','Noto Sans Devanagari','Noto Naskh Arabic',sans-serif; cursor:pointer; transition:background-color 160ms,border-color 160ms,color 160ms; }
+.zk-lang button:hover { border-color:#8cc1c3; background:#f0f8f8; }
+.zk-lang button[aria-pressed='true'] { border-color:var(--zk-teal); background:var(--zk-teal); color:#fff; }
+.zk-lang-note { flex-basis:100%; margin:0; font-size:13px; line-height:1.6; }
+/* Five simple points */
+.zk-basics { padding-bottom:8px; }
+.zk-basics .zk-section-heading { margin-bottom:20px; }
+.zk-basics .zk-section-heading>p { font-size:14px; max-width:360px; }
+.zk-basics .zk-evidence-grid { list-style:none; margin:0; padding:0; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
+.zk-basics .zk-evidence-card { padding:20px; }
+.zk-point { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:#e3f3f1; color:#167f81; font-weight:800; font-size:14px; margin-bottom:14px; }
+.zk-basics .zk-evidence-card h3 { font:800 18px 'Manrope',sans-serif; margin-bottom:8px; }
+.zk-basics .zk-evidence-card p { font-size:14px; line-height:1.7; margin-bottom:14px; color:#425f6d; }
+.zk-sources { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+.zk-basics .zk-evidence-card a.zk-src { display:inline-flex; align-items:center; gap:6px; min-height:40px; margin:0; padding:7px 12px; border:1px solid #bfdcdb; border-radius:999px; background:#f2faf9; color:#176f74; font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap; }
+.zk-basics .zk-evidence-card a.zk-src:hover { background:#e1f3f1; border-color:#8cc8c3; }
+.zk-src-kind { font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#4f8f90; }
+.zk-src-ref { direction:ltr; unicode-bidi:isolate; }
+.zk-basics .zk-evidence-card p.zk-grade { margin:10px 0 0; font-size:12px; line-height:1.6; color:#5c7482; }
+.zk-source-note { font-size:13px; line-height:1.7; margin:14px 0 0; max-width:760px; }
+.zk-inline-src { font-weight:700; white-space:normal; }
+.zk-workspace { margin-top:40px; }
+.zk-panel-heading p { font-size:14px; }
+.zk-steps button>b { font-weight:700; }
+/* Right-to-left (Urdu, Arabic) */
+[dir='rtl'] .zakat-studio .zk-plus,[dir='rtl'] .zk-plus { margin-left:0; margin-right:auto; }
+[dir='rtl'] #zakatPrevious { margin-right:0; margin-left:auto; }
+[dir='rtl'] .zk-breakdown dd,[dir='rtl'] .zk-review-rows dd { text-align:left; }
+[dir='rtl'] .zk-calculation-hint { border-left:0; border-right:2px solid #57a9a4; border-radius:8px 0 0 8px; }
+[dir='rtl'] .zk-settings>summary small { margin:5px 17px 0 0; }
+[dir='rtl'] .zk-field select { padding-right:12px; padding-left:28px; }
+[dir='rtl'] .zk-intro .zk-trust { align-items:flex-start; }
+[dir='rtl'] .zk-result-amount,[dir='rtl'] .zk-breakdown dd,[dir='rtl'] .zk-review-rows dd,[dir='rtl'] #nisabResult { direction:ltr; unicode-bidi:isolate; }
+[dir='rtl'] .zk-src-kind { letter-spacing:0; }
+/* Fonts for each script, loaded only when picked */
+html[lang='bn'] .zakat-studio :is(h1,h2,h3,h4,p,li,a,span,small,strong,b,label,button,select,option,summary,dt,dd,input) { font-family:'Noto Sans Bengali','Manrope',sans-serif !important; }
+html[lang='hi'] .zakat-studio :is(h1,h2,h3,h4,p,li,a,span,small,strong,b,label,button,select,option,summary,dt,dd,input) { font-family:'Noto Sans Devanagari','Manrope',sans-serif !important; }
+html[lang='ar'] .zakat-studio :is(h1,h2,h3,h4,p,li,a,span,small,strong,b,label,button,select,option,summary,dt,dd,input) { font-family:'Noto Naskh Arabic','Manrope',sans-serif !important; letter-spacing:0 !important; }
+html[lang='ur'] .zakat-studio :is(h1,h2,h3,h4,p,li,a,span,small,strong,b,label,button,select,option,summary,dt,dd,input) { font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',sans-serif !important; letter-spacing:0 !important; }
+html[lang='ur'] .zakat-studio :is(p,li,small,label,summary,dt,dd,.zk-field>span) { line-height:2.1 !important; }
+html[lang='ur'] .zakat-studio :is(h1,h2,h3) { line-height:1.8 !important; }
+html:is([lang='bn'],[lang='hi'],[lang='ur'],[lang='ar']) .zk-lang button { font-family:'Manrope','Noto Sans Bengali','Noto Sans Devanagari','Noto Naskh Arabic',sans-serif !important; }
+html:is([lang='bn'],[lang='hi'],[lang='ur'],[lang='ar']) .zk-src-kind { text-transform:none; }
+@media (max-width:760px) { .zk-lang button { padding:8px 13px; font-size:14px; }.zk-basics .zk-evidence-grid { grid-template-columns:1fr; } }
+@media print { .zk-lang-bar { display:none !important; } .zakat-studio main { display:flex; flex-direction:column; } .zk-basics { order:2; margin-top:20px; } .zk-workspace { order:1; margin-top:0; } .zk-bottom-note { order:3; } .zk-src { border:0 !important; padding:0 !important; } }
