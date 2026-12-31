@@ -1,4 +1,5 @@
-/* One World Relief — private, English-only Zakat al-mal calculator.
+/* One World Relief — private Zakat al-mal calculator. Page text is translated by
+ * zakat-language.js (window.OWR_ZAKAT_I18N); this file only asks it for strings.
  * Pure API: window.ONE_WORLD_RELIEF_ZAKAT_CALCULATOR (also globalThis in Node).
  * calculate({ assets: { cashSavings, goldSilver, investments, moneyOwed,
  *   businessAssets, otherAssets, cryptoAssets, retirementAssets },
@@ -32,10 +33,10 @@
     "otherAssets", "cryptoAssets", "retirementAssets",
   ]);
   const ASSET_LABELS = Object.freeze({
-    cashSavings: "Cash and savings", goldSilver: "Gold and silver",
-    investments: "Shares and investments", moneyOwed: "Recoverable money owed to you",
-    businessAssets: "Business assets", otherAssets: "Other zakatable assets",
-    cryptoAssets: "Cryptocurrency", retirementAssets: "Zakatable retirement and pension amount",
+    cashSavings: "Cash and bank money", goldSilver: "Gold and silver",
+    investments: "Shares and funds", moneyOwed: "Money people owe you",
+    businessAssets: "Business cash and stock", otherAssets: "Other wealth that counts",
+    cryptoAssets: "Crypto", retirementAssets: "Retirement or pension",
   });
   const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
   const isBlank = (value) => value == null || (typeof value === "string" && value.trim() === "");
@@ -185,8 +186,11 @@
     calculateNisab, calculate, valueMetals, getNisab: calculateNisab, calculateEstimate: calculate });
 
   if (typeof document === "undefined") return;
-  document.documentElement.lang = "en";
-  document.documentElement.dir = "ltr";
+  const i18n = () => global.OWR_ZAKAT_I18N;
+  const currentLanguage = () => i18n()?.language || "en";
+  const fill = (text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (match, key) => (hasOwn(vars, key) ? vars[key] : match)) : text);
+  const tr = (text, vars) => (i18n()?.t ? i18n().t(text, vars) : fill(text, vars));
+  if (!i18n()) { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
   const form = document.getElementById("zakatCalculator");
   if (!form) return;
   const byId = (id) => document.getElementById(id);
@@ -197,7 +201,7 @@
   const panels = [...form.querySelectorAll("[data-step-panel]")];
   const stepButtons = [...document.querySelectorAll("[data-step-target]")];
   const touched = new Set();
-  const stepNames = ["Setup", "Assets", "Deductions", "Result"];
+  const stepNames = ["Basics", "Your wealth", "Debts", "Result"];
   const fieldSteps = {
     zakatDueDate: 0, zakatYearBasis: 0, zakatHawl: 0, zakatNisabBasis: 0,
     zakatWeightStandard: 0, zakatMetalPrice: 0, zakatCustomNisab: 0,
@@ -224,9 +228,10 @@
     return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
   }
   function formattedDate(value) {
-    return validDate(value) ? new Date(`${value}T12:00:00`).toLocaleDateString("en-US", {
+    const locale = currentLanguage() === "en" ? "en-US" : currentLanguage();
+    return validDate(value) ? new Date(`${value}T12:00:00`).toLocaleDateString(locale, {
       year: "numeric", month: "long", day: "numeric",
-    }) : "Choose a valuation date";
+    }) : tr("Choose a date");
   }
   if (byId("zakatDueDate")) byId("zakatDueDate").value = localDate();
 
@@ -237,28 +242,30 @@
     wrapper.querySelectorAll("input, select").forEach((field) => { field.disabled = !visible; });
   }
   function syncChoices() {
-    setText("zakatSettingsSummary", `${formattedDate(valueOf("zakatDueDate"))} · ${valueOf("zakatYearBasis") === "solar" ? "Solar, 2.577%" : "Lunar, 2.5%"}`);
+    setText("zakatSettingsSummary", `${formattedDate(valueOf("zakatDueDate"))} · ${tr(valueOf("zakatYearBasis") === "solar" ? "Solar year, 2.577%" : "Lunar year, 2.5%")}`);
     const basis = valueOf("zakatNisabBasis");
     const isMetal = basis === "gold" || basis === "silver";
     toggleFields("zakatWeightStandardField", isMetal);
     toggleFields("zakatMetalPriceField", isMetal);
     toggleFields("zakatCustomNisabField", basis === "custom");
-    setText("zakatMetalPriceLabel", `Current pure ${basis === "gold" ? "gold" : "silver"} price per gram`);
+    setText("zakatMetalPriceLabel", tr(basis === "gold" ? "Today’s price of 1 gram of pure gold (USD)" : "Today’s price of 1 gram of pure silver (USD)"));
     const standard = NISAB_STANDARDS[valueOf("zakatWeightStandard")] || NISAB_STANDARDS.traditional;
-    setText("nisabCalculationHelp", isMetal ? `${standard[basis]} g × your current pure ${basis} price = your nisab. The threshold is not deducted from your wealth.`
-      : basis === "custom" ? "Use a current USD threshold from a scholar or Zakat authority you trust. The threshold is not deducted from your wealth."
-        : "Choose the nisab method you follow. Metal prices are entered by you, not fetched automatically.");
+    setText("nisabCalculationHelp", isMetal
+      ? tr(basis === "gold" ? "{grams} g × today’s price of pure gold = your nisab. It is a minimum, not something you take off."
+        : "{grams} g × today’s price of pure silver = your nisab. It is a minimum, not something you take off.", { grams: standard[basis] })
+      : tr(basis === "custom" ? "Use a current dollar amount from a scholar or Zakat group you trust. It is a minimum, not something you take off."
+        : "Pick silver or gold. You type in today’s price yourself."));
     const weighted = valueOf("metalEntryMode") === "weight";
     toggleFields("metalDirectFields", !weighted);
     toggleFields("metalWeightFields", weighted);
     const treatment = valueOf("debtTreatment");
     const liabilityInput = byId("shortTermLiabilities");
     if (liabilityInput) liabilityInput.disabled = treatment === "none";
-    setText("debtAmountLabel", treatment === "next12Months" ? "Eligible payments due in the next 12 months"
-      : treatment === "none" ? "Debt deduction turned off" : "Eligible debts and bills due now");
-    setText("debtAmountHelp", treatment === "none" ? "Your full zakatable assets will be used. Your entered debt amount is excluded."
-      : treatment === "next12Months" ? "Enter only payments permitted by the guidance you follow, not your entire mortgage or long-term loan balance."
-        : "Enter only qualifying debts already due on your valuation date. Debt deductions differ among scholars.");
+    setText("debtAmountLabel", tr(treatment === "next12Months" ? "Payments due in the next 12 months"
+      : treatment === "none" ? "Debts are not taken off" : "Debts and bills due now"));
+    setText("debtAmountHelp", tr(treatment === "none" ? "All your wealth that counts will be used. Any debt you typed is ignored."
+      : treatment === "next12Months" ? "Only payments your scholar’s method allows, not your whole mortgage or loan."
+        : "Only debts that are due on your calculation date. Scholars differ on debts."));
   }
 
   function readCalculation() {
@@ -283,7 +290,7 @@
       const container = field.closest(".zakat-money-input, .zakat-input-wrap");
       (container || field).insertAdjacentElement("afterend", error);
     }
-    if (error) { error.textContent = message || ""; error.hidden = !message; }
+    if (error) { error.textContent = message ? tr(message) : ""; error.hidden = !message; }
     if (message) field.setAttribute("aria-invalid", "true");
     else field.removeAttribute("aria-invalid");
     const descriptions = new Set((field.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
@@ -295,11 +302,11 @@
 
   function collectIssues(result) {
     const issues = { ...result.errors, ...result.missing };
-    if (!validDate(valueOf("zakatDueDate"))) issues.zakatDueDate = "Choose a valid valuation date.";
+    if (!validDate(valueOf("zakatDueDate"))) issues.zakatDueDate = "Choose a valid date.";
     form.querySelectorAll("input[type='number']").forEach((field) => {
       if (field.disabled) return;
       if (field.validity?.badInput) issues[field.id] = "Enter a valid number.";
-      else if (field.validity?.rangeOverflow) issues[field.id] = `Enter a value no greater than ${Number(field.max).toLocaleString("en-US")}.`;
+      else if (field.validity?.rangeOverflow) issues[field.id] = fill("Enter a value no greater than {max}.", { max: Number(field.max).toLocaleString("en-US") });
     });
     return issues;
   }
@@ -308,19 +315,19 @@
     const holder = byId("zakatReviewRows");
     if (!holder) return;
     const incomplete = Object.keys(latestIssues).length > 0;
-    const rows = ASSET_IDS.filter((id) => result.assets[id] > 0).map((id) => [ASSET_LABELS[id], usd(result.assets[id])]);
-    if (!rows.length) rows.push(["Assets entered", usd(0)]);
-    rows.push(["Total zakatable assets", usd(result.totalAssets)],
-      ["Eligible debt deduction", `− ${usd(result.liabilities)}`], ["Net zakatable wealth", usd(result.netWealth)],
-      ["Nisab threshold", usd(result.nisab)], ["Year and rate", result.yearBasis === "solar" ? "Solar year · 2.577%" : "Lunar year · 2.5%"],
-      ["Zakat year (hawl)", result.hawl === "yes" ? "Confirmed by you" : result.hawl === "no" ? "Not yet completed" : "Not confirmed"],
-      ["Debt method", result.debtTreatment === "none" ? "No deduction" : result.debtTreatment === "next12Months" ? "Eligible payments in the next 12 months" : "Eligible amounts due now"],
-      [result.hawl === "yes" ? "Estimated Zakat before payments" : "Conditional estimate before payments", usd(result.potentialZakat)],
-      ["Already paid toward this Zakat year", `− ${usd(result.paidZakat)}`],
-      [result.hawl === "yes" ? "Remaining estimated Zakat" : "Conditional remaining estimate", usd(result.hawl === "yes" ? result.remainingZakat : result.potentialRemaining)]);
+    const rows = ASSET_IDS.filter((id) => result.assets[id] > 0).map((id) => [tr(ASSET_LABELS[id]), usd(result.assets[id])]);
+    if (!rows.length) rows.push([tr("Nothing entered yet"), usd(0)]);
+    rows.push([tr("Total wealth that counts"), usd(result.totalAssets)],
+      [tr("Debts taken off"), `− ${usd(result.liabilities)}`], [tr("Wealth that counts"), usd(result.netWealth)],
+      [tr("Nisab"), usd(result.nisab)], [tr("Year and rate"), tr(result.yearBasis === "solar" ? "Solar year · 2.577%" : "Lunar year · 2.5%")],
+      [tr("Zakat year (hawl)"), tr(result.hawl === "yes" ? "Complete, you said yes" : result.hawl === "no" ? "Not complete yet" : "Not sure")],
+      [tr("Debts"), tr(result.debtTreatment === "none" ? "Not taken off" : result.debtTreatment === "next12Months" ? "Next 12 months of payments" : "Due now")],
+      [tr(result.hawl === "yes" ? "Zakat before payments" : "Planning figure before payments"), usd(result.potentialZakat)],
+      [tr("Already paid this year"), `− ${usd(result.paidZakat)}`],
+      [tr(result.hawl === "yes" ? "Zakat left to pay" : "Planning figure left to pay"), usd(result.hawl === "yes" ? result.remainingZakat : result.potentialRemaining)]);
     if (incomplete) rows.splice(0, rows.length,
-      ["Calculation status", "Incomplete — finish the required details and correct invalid entries before using this estimate."],
-      ["Estimated Zakat", "Not available from the current entries"]);
+      [tr("Status"), tr("Incomplete — fill in the required boxes and fix any errors first.")],
+      [tr("Zakat"), tr("Not available yet")]);
     const fragment = document.createDocumentFragment();
     for (const [label, value] of rows) {
       const group = document.createElement("div");
@@ -333,11 +340,12 @@
     }
     holder.replaceChildren(fragment);
     const weightDescription = NISAB_STANDARDS[result.weightStandard];
-    setText("zakatReviewBasis", incomplete ? "Calculation incomplete — no reliable estimate"
-      : result.nisabBasis === "custom" ? "Your trusted custom threshold"
+    setText("zakatReviewBasis", incomplete ? tr("Not finished — no estimate yet")
+      : result.nisabBasis === "custom" ? tr("Nisab amount from your scholar")
       : weightDescription && ["gold", "silver"].includes(result.nisabBasis)
-        ? `${result.nisabBasis === "gold" ? "Gold" : "Silver"} nisab · ${weightDescription[result.nisabBasis]} g · ${pricePerGram.format(Number(valueOf("zakatMetalPrice")) || 0)} per gram`
-        : "Choose a nisab basis");
+        ? tr(result.nisabBasis === "gold" ? "Gold nisab · {grams} g · {price} per gram" : "Silver nisab · {grams} g · {price} per gram",
+          { grams: weightDescription[result.nisabBasis], price: pricePerGram.format(Number(valueOf("zakatMetalPrice")) || 0) })
+        : tr("Choose a nisab"));
     setText("zakatReviewDate", formattedDate(valueOf("zakatDueDate")));
   }
 
@@ -352,15 +360,15 @@
     if (hasIssues && result.valid) state = "invalid";
     const conditional = state === "not-due" || state === "hawl-unconfirmed";
     const displayedAmount = conditional ? result.potentialRemaining : result.remainingZakat;
-    setText("zakatResultsTitle", conditional ? "Planning estimate" : "Zakat remaining");
+    setText("zakatResultsTitle", tr(conditional ? "Planning estimate" : "Zakat to pay"));
     const messages = {
-      missing: "Choose your basis and complete the required details to see your estimate.",
-      invalid: "Check the highlighted entries before using this estimate.",
-      "below-nisab": "Your net wealth is below the selected nisab. No Zakat is estimated on these entries.",
-      "not-due": "Your hawl is not complete. This is a potential estimate for when the conditions are met, not Zakat confirmed due now.",
-      "hawl-unconfirmed": "Confirm your hawl with a trusted scholar. This amount is conditional and is not a confirmed obligation.",
-      "already-paid": "Your entered payments cover this year's estimated Zakat. No amount remains in this calculation.",
-      due: "Your entries meet the chosen nisab and you confirmed your hawl. This is your estimated amount still to pay.",
+      missing: tr("Answer the questions in step 1 to see your estimate."),
+      invalid: tr("Please fix the highlighted boxes first."),
+      "below-nisab": tr("Your wealth is below the nisab, so no Zakat is due on these numbers."),
+      "not-due": tr("Your Zakat year is not complete yet. This is what you would pay once it is, not Zakat due now."),
+      "hawl-unconfirmed": tr("Check your Zakat year with a trusted scholar. This amount is only a plan and is not a confirmed obligation."),
+      "already-paid": tr("What you already paid covers this year’s Zakat. Nothing is left to pay."),
+      due: tr("You are above the nisab and your Zakat year is complete. This is the amount left to pay."),
     };
     const resultBox = document.querySelector(".zakat-results");
     if (resultBox) resultBox.dataset.state = state;
@@ -373,13 +381,13 @@
     setText("rateResult", `${result.yearBasis === "solar" ? "2.577" : "2.5"}%`);
     setText("grossZakatResult", hasIssues ? "—" : usd(result.potentialZakat));
     setText("paidZakatResult", usd(result.paidZakat));
-    setText("metalValueResult", result.metalResult.valid ? usd(result.metalResult.value) : "Add the missing metal details");
+    setText("metalValueResult", result.metalResult.valid ? usd(result.metalResult.value) : tr("Add the missing metal details"));
     const ratio = result.nisab > 0 ? (result.netWealth / result.nisab) * 100 : 0;
     const meter = byId("zakatThresholdMeter");
     if (meter) { meter.max = 100; meter.value = Math.max(0, Math.min(100, ratio)); }
-    setText("zakatThresholdText", hasIssues ? "Complete your basis to compare your wealth with nisab."
-      : result.meetsNisab ? `${usd(result.netWealth - result.nisab)} above your selected nisab`
-        : `${usd(result.nisab - result.netWealth)} below your selected nisab`);
+    setText("zakatThresholdText", hasIssues ? tr("Finish step 1 to compare your wealth with the nisab.")
+      : result.meetsNisab ? tr("{amount} above your nisab", { amount: usd(result.netWealth - result.nisab) })
+        : tr("{amount} below your nisab", { amount: usd(result.nisab - result.netWealth) }));
     const canDonate = !hasIssues && result.canDonate && currentStep === 3;
     const donate = byId("donateCalculatedZakat");
     if (donate) {
@@ -391,12 +399,12 @@
     const minimum = byId("zakatMinimumNote");
     if (minimum) {
       minimum.hidden = !(result.eligible && !hasIssues && result.remainingZakat > 0 && result.remainingZakat < 5);
-      minimum.textContent = "Your estimate is below our $5 checkout minimum. The minimum does not change your Zakat calculation.";
+      minimum.textContent = tr("Your amount is under our $5 online minimum. That does not change your Zakat.");
     }
     if (byId("printZakat")) byId("printZakat").disabled = hasIssues || currentStep !== 3;
     if (currentStep === 3) renderReview(result);
     global.clearTimeout(announceTimer);
-    const announcement = `${messages[state]} ${hasIssues ? "" : `${conditional ? "Conditional estimate" : "Remaining estimate"}: ${usd(displayedAmount)}.`}`;
+    const announcement = `${messages[state]} ${hasIssues ? "" : tr(conditional ? "Planning estimate: {amount}." : "Zakat to pay: {amount}.", { amount: usd(displayedAmount) })}`;
     announceTimer = global.setTimeout(() => {
       if (currentStep === 3 && announcement !== lastAnnouncement) {
         setText("zakatResultAnnouncement", announcement);
@@ -426,9 +434,9 @@
     if (byId("zakatPrevious")) byId("zakatPrevious").hidden = currentStep === 0;
     if (byId("zakatNext")) {
       byId("zakatNext").hidden = currentStep === 3;
-      byId("zakatNext").textContent = ["Continue to assets →", "Continue to deductions →", "See my result →"][currentStep] || "Continue";
+      byId("zakatNext").textContent = tr(["Next: your wealth →", "Next: debts →", "See my result →"][currentStep] || "Next →");
     }
-    setText("zakatStepLabel", `Step ${currentStep + 1} of 4 · ${stepNames[currentStep]}`);
+    setText("zakatStepLabel", tr("Step {step} of 4 · {name}", { step: currentStep + 1, name: tr(stepNames[currentStep]) }));
     if (byId("zakatProgress")) { byId("zakatProgress").max = 4; byId("zakatProgress").value = currentStep + 1; }
     render();
     if (focus) {
@@ -500,8 +508,11 @@
     if (currentStep !== 3 || Object.keys(latestIssues).length || !latestResult.canDonate) {
       event.preventDefault(); return;
     }
-    const context = { version: HANDOFF_VERSION, language: "en", year_basis: latestResult.yearBasis, nisab_basis: latestResult.nisabBasis };
+        // Checkout only accepts en/bn/ur/ar today, so Hindi readers are recorded as "en".
+    const handoffLanguage = ["en", "bn", "ur", "ar"].includes(currentLanguage()) ? currentLanguage() : "en";
+    const context = { version: HANDOFF_VERSION, language: handoffLanguage, year_basis: latestResult.yearBasis, nisab_basis: latestResult.nisabBasis };
     try { global.sessionStorage.setItem(HANDOFF_KEY, JSON.stringify(context)); } catch (_error) { /* The chosen amount remains in the donation URL. */ }
   });
+  document.addEventListener?.("owr:zakat-language", () => { lastAnnouncement = ""; showStep(currentStep); });
   showStep(0);
 })(typeof window !== "undefined" ? window : globalThis);

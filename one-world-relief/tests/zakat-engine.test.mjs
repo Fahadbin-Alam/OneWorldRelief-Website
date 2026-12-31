@@ -232,7 +232,8 @@ test("blank optional amounts do not invent wealth", () => {
 test("source persists only the existing non-financial handoff on an eligible click", () => {
   assert.equal((source.match(/sessionStorage\.setItem/g) || []).length, 1);
   assert.doesNotMatch(source, /localStorage|fetch\s*\(|XMLHttpRequest|sendBeacon/);
-  assert.match(source, /const context = \{ version: HANDOFF_VERSION, language: "en", year_basis: latestResult\.yearBasis, nisab_basis: latestResult\.nisabBasis \}/);
+  assert.match(source, /const context = \{ version: HANDOFF_VERSION, language: handoffLanguage, year_basis: latestResult\.yearBasis, nisab_basis: latestResult\.nisabBasis \}/);
+  assert.match(source, /const handoffLanguage = \["en", "bn", "ur", "ar"\]\.includes\(currentLanguage\(\)\) \? currentLanguage\(\) : "en";/, "only languages checkout accepts may be handed off");
 });
 
 // The lightweight DOM fixture boots the real controller against the real page's

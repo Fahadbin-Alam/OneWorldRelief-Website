@@ -849,7 +849,7 @@ test("donation options stay accessible in a compact, responsive disclosure", asy
   assert.match(reducedMotionCatalog, /transform: none !important;[^}]*transition: none !important/);
 });
 
-test("Zakat page offers an English wizard with evidence, accessible controls and a private printable review", async () => {
+test("Zakat page offers a simple wizard in five languages with evidence, accessible controls and a private printable review", async () => {
   const [zakatHtml, zakatJs, studioCss, programSource, donateHtml, homeHtml] = await Promise.all([
     readFile("zakat.html", "utf8"),
     readFile("zakat-calculator.js", "utf8"),
@@ -861,11 +861,10 @@ test("Zakat page offers an English wizard with evidence, accessible controls and
   const publicZakatSource = `${zakatHtml}\n${zakatJs}`;
   assert.match(`${programSource}\n${donateHtml}\n${homeHtml}`, /zakat\.html/i, "a visible donation surface should link to the Zakat guide");
   assert.match(zakatHtml, /<html lang="en" dir="ltr">/);
-  assert.match(zakatJs, /document\.documentElement\.lang = "en"/);
-  assert.match(zakatJs, /document\.documentElement\.dir = "ltr"/);
-  assert.doesNotMatch(zakatHtml, /id="zakatLanguage"|data-zakat-i18n/);
-  assert.doesNotMatch(zakatJs, /localStorage|currentLanguage|rtlLanguages/);
-  for (const asset of ["zakat-studio-clean-v3.css", "zakat-calculator-clean-v3.js", "one-world-relief-giving-v1.js"]) {
+  assert.match(zakatJs, /document\.documentElement\.lang = "en"; document\.documentElement\.dir = "ltr";/, "the page falls back to English when the language switch is missing");
+  assert.match(zakatHtml, /id="zakatLanguage"[^>]*role="group"/);
+  assert.doesNotMatch(zakatJs, /localStorage/, "the calculator itself stores no preferences; only the language switch remembers the chosen language");
+  for (const asset of ["zakat-studio-simple-v1.css", "zakat-calculator-simple-v1.js", "zakat-language-v1.js", "one-world-relief-giving-v1.js"]) {
     assert.ok(zakatHtml.includes(`="${asset}"`), `${asset} should use the new public cache alias`);
   }
 
@@ -1050,6 +1049,7 @@ test("Zakat calculator hands off only amount and non-sensitive English context t
   assert.ok(handoffLiteral, "the donation click handler should construct a reviewable, minimal context");
   const payload = runInNewContext(`(${handoffLiteral})`, {
     HANDOFF_VERSION: "owr-zakat-v1",
+    handoffLanguage: "en",
     latestResult: { yearBasis: "solar", nisabBasis: "gold", assets: { cashSavings: 12345 }, netWealth: 12345, remainingZakat: 318.13 },
   });
   assert.deepEqual(JSON.parse(JSON.stringify(payload)), {
@@ -1165,7 +1165,7 @@ test("pages include the supplied One World Relief logo and install icons", async
   assert.match(webManifest, /"name": "One World Relief"/);
   assert.match(webManifest, /one-world-relief-icon-192\.png/);
   assert.match(webManifest, /one-world-relief-icon\.png/);
-  assert.match(serviceWorker, /owr-offline-v59/);
+  assert.match(serviceWorker, /owr-offline-v60/);
   assert.match(serviceWorker, /\/one-world-relief-blue-v1\.css/);
   assert.match(serviceWorker, /\/one-world-relief-community-v1\.css/);
   assert.match(serviceWorker, /\/one-world-relief-community-v2\.css/);
@@ -1477,7 +1477,7 @@ test("offline fallback shows branded connection page after first visit", async (
   assert.match(offlineHtml, /offline-dino-scene/);
   assert.match(offlineHtml, /Try Again/);
   assert.match(siteJs, /navigator\.serviceWorker\.register\("\/sw\.js"\)/);
-  assert.match(serviceWorker, /owr-offline-v59/);
+  assert.match(serviceWorker, /owr-offline-v60/);
   assert.match(serviceWorker, /caches\.match\("\/offline\.html"\)/);
   assert.match(serviceWorker, /url\.origin === self\.location\.origin/);
   assert.match(serviceWorker, /APP_SHELL_PATHS\.has\(url\.pathname\)/);
