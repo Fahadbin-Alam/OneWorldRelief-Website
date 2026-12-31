@@ -1,6 +1,6 @@
 /* One World Relief — Zakat page language switch.
  * English lives in zakat.html. Other languages load on demand from
- * zakat-lang/<code>-v1.json, a flat map of English text -> translation.
+ * assets/zakat-lang/<code>-v1.json (only top-level files, assets/ and projects/ are deployed), a flat map of English text -> translation.
  * Elements marked data-t (plus the skip link and phone menu) have their English text swapped; data-t-aria swaps
  * aria-label. Qur'an links (data-quran="s:a") open a published translation in
  * the chosen language. Hadith links stay on Sunnah.com (Arabic + English).
@@ -79,7 +79,7 @@
 
   async function loadDictionary(code) {
     if (cache[code]) return cache[code];
-    const response = await global.fetch(`zakat-lang/${code}-${FILE_VERSION}.json`, { credentials: "same-origin" });
+    const response = await global.fetch(`assets/zakat-lang/${code}-${FILE_VERSION}.json`, { credentials: "same-origin" });
     if (!response.ok) throw new Error(`Translation file returned ${response.status}`);
     const data = await response.json();
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Translation file is not a map");

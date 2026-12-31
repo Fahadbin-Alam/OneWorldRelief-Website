@@ -68,7 +68,7 @@ test("every Zakat page string has a translation in Bengali, Hindi, Urdu and Arab
   const keys = allKeys();
   assert.ok(keys.length > 200, `expected the full page to be covered, found ${keys.length} strings`);
   for (const code of LANGUAGES) {
-    const dictionary = JSON.parse(read(`zakat-lang/${code}-v1.json`));
+    const dictionary = JSON.parse(read(`assets/zakat-lang/${code}-v1.json`));
     const missing = keys.filter((key) => typeof dictionary[key] !== "string" || !dictionary[key].trim());
     assert.deepEqual(missing, [], `${code} is missing translations`);
     const stale = Object.keys(dictionary).filter((key) => !keys.includes(key));
