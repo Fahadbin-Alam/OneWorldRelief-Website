@@ -7,3 +7,8 @@
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
+
+# Case photos, videos and icons rarely change. Let browsers keep them for a day instead of
+# re-checking every image on every page view (Cloudflare's default is to re-check each time).
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

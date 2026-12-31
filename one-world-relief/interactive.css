@@ -455,3 +455,9 @@
     transition: none;
   }
 }
+
+/* Hold space for the project cards while the script builds them, so the footer
+   doesn't flash up and then jump down the page. */
+#projectBoard:empty {
+  min-height: 100vh;
+}
