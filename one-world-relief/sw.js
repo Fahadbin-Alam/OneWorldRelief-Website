@@ -74,8 +74,20 @@ const APP_SHELL = [
 ];
 const APP_SHELL_PATHS = new Set(APP_SHELL);
 
+// Only the offline page and what it needs are downloaded up front. Most APP_SHELL
+// entries are old aliases of the same few files (one-world-relief.css alone is listed
+// about ten times), so pre-downloading all of them pulled ~4 MB on a visitor's first
+// visit. The rest are cached the first time a page actually uses them (see fetch below).
+const PRECACHE = [
+  "/offline.html",
+  "/one-world-relief-fit-v2.css",
+  "/smooth-motion.css",
+  "/favicon.png",
+  "/assets/one-world-relief-icon-192.png",
+];
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE)));
   self.skipWaiting();
 });
 

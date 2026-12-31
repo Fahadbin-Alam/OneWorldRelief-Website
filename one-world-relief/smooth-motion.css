@@ -85,3 +85,19 @@
   .zakat-start-link,
   .contact-method-card-link { transition: none; }
 }
+
+/* Smoother scrolling: the soft sky, cloud and wave backdrops stay exactly where they are,
+   but no longer drift forever. Those endless animations sat under the frosted header and
+   forced the browser to repaint the whole screen on every frame, which made desktop
+   scrolling stutter. */
+body::before,
+body::after,
+.hero::before,
+.page-hero::before,
+.hero::after,
+.page-hero::after,
+.flow-impact-section::after,
+.project-detail-hero::after,
+.contact-flow-section::before {
+  animation: none;
+}
